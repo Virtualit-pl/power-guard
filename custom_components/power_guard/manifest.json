@@ -1,6 +1,9 @@
 {
   "domain": "power_guard",
   "name": "Power Guard",
+  "categories": [
+    "plugs_switches"
+  ],
   "codeowners": [
     "@Virtualit-pl"
   ],
