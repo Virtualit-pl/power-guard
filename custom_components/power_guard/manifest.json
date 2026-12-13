@@ -1,7 +1,9 @@
 {
   "domain": "power_guard",
   "name": "Power Guard",
-  "codeowners": ["@Virtualit-pl"],
+  "codeowners": [
+    "@Virtualit-pl"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/Virtualit-pl/power-guard",
@@ -9,5 +11,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Virtualit-pl/power-guard/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

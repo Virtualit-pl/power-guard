@@ -50,5 +50,40 @@
         }
       }
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "reset": {
+        "name": "Resetuj statystyki"
+      }
+    },
+    "sensor": {
+      "incidents": {
+        "name": "Incydenty"
+      },
+      "last_event": {
+        "name": "Ostatnie zdarzenie",
+        "state": {
+          "restored": "Włączone ponownie",
+          "failed": "Nie udało się włączyć",
+          "off_no_retry": "Wyłączone",
+          "unavailable": "Niedostępne",
+          "back_online": "Znów dostępne"
+        }
+      },
+      "last_event_time": {
+        "name": "Czas ostatniego zdarzenia"
+      }
+    },
+    "switch": {
+      "guard": {
+        "name": "Strażnik"
+      }
+    }
   }
 }

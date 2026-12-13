@@ -1,0 +1,33 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "default": "mdi:power-plug-off"
+      }
+    },
+    "button": {
+      "reset": {
+        "default": "mdi:restore"
+      }
+    },
+    "sensor": {
+      "incidents": {
+        "default": "mdi:counter"
+      },
+      "last_event": {
+        "default": "mdi:history"
+      },
+      "last_event_time": {
+        "default": "mdi:clock-outline"
+      }
+    },
+    "switch": {
+      "guard": {
+        "default": "mdi:shield-check",
+        "state": {
+          "off": "mdi:shield-off-outline"
+        }
+      }
+    }
+  }
+}

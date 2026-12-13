@@ -26,3 +26,25 @@ DEFAULT_IGNORE_MANUAL_OFF: Final = True
 EXCLUDED_NOTIFY_SERVICES: Final = frozenset(
     {"send_message", "persistent_notification", "notify"}
 )
+
+STORAGE_VERSION: Final = 1
+
+# How long after a turn_off/toggle call an "off" state counts as intentional
+INTENTIONAL_OFF_WINDOW: Final = 15  # seconds
+# How long to wait for the switch to report "on" after a turn-on attempt
+CONFIRM_TIMEOUT: Final = 15  # seconds
+MAX_RETRY_DELAY: Final = 3600  # seconds
+
+# Event kinds (also the options of the "last event" enum sensor)
+EVENT_RESTORED: Final = "restored"
+EVENT_FAILED: Final = "failed"
+EVENT_OFF_NO_RETRY: Final = "off_no_retry"
+EVENT_UNAVAILABLE: Final = "unavailable"
+EVENT_BACK_ONLINE: Final = "back_online"
+EVENT_KINDS: Final = [
+    EVENT_RESTORED,
+    EVENT_FAILED,
+    EVENT_OFF_NO_RETRY,
+    EVENT_UNAVAILABLE,
+    EVENT_BACK_ONLINE,
+]
