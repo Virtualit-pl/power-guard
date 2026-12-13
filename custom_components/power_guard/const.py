@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "power_guard"
-VERSION: Final = "0.3.1"
+VERSION: Final = "0.3.2"
 
 # Config entry data: switches chosen in the setup dialog (imported once)
 CONF_SWITCHES: Final = "switches"

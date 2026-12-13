@@ -1,6 +1,6 @@
 /* Power Guard – sidebar panel and Lovelace card (no build step, no dependencies). */
 
-const PG_VERSION = "0.3.1";
+const PG_VERSION = "0.3.2";
 
 const PG_TEXT = {
   en: {
@@ -10,8 +10,10 @@ const PG_TEXT = {
     off: "off",
     settings: "Settings",
     add: "Add",
-    choose: "Choose a switch…",
-    search: "Search…",
+    search: "Find a switch to guard: name, entity or area…",
+    only_devices: "Only Zigbee / Z-Wave / MQTT devices",
+    no_match: "No matching switches.",
+    more: "…and {n} more – type more letters",
     switch: "Switch",
     state: "State",
     status: "Status",
@@ -52,8 +54,10 @@ const PG_TEXT = {
     off: "wyłączony",
     settings: "Ustawienia",
     add: "Dodaj",
-    choose: "Wybierz przełącznik…",
-    search: "Szukaj…",
+    search: "Wyszukaj przełącznik do pilnowania: nazwa, encja lub obszar…",
+    only_devices: "Tylko urządzenia Zigbee / Z-Wave / MQTT",
+    no_match: "Brak pasujących przełączników.",
+    more: "…i {n} więcej – wpisz więcej liter",
     switch: "Przełącznik",
     state: "Stan",
     status: "Status",
@@ -129,6 +133,20 @@ const PG_STYLE = `
   .acts button { padding: 4px 8px; margin-left: 4px; font-size: 0.85em; }
   .toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
   .toggle input { width: 18px; height: 18px; accent-color: var(--primary-color); cursor: pointer; }
+  .picker { position: relative; flex: 1 1 320px; }
+  .picker input[type=search] { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1em; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; max-height: 360px; overflow-y: auto;
+             background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, #ccc);
+             border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); display: none; }
+  .suggest.open { display: block; }
+  .sg { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer;
+        border-bottom: 1px solid var(--divider-color, #eee); }
+  .sg:last-child { border-bottom: none; }
+  .sg:hover, .sg.active { background: rgba(127,127,127,0.12); }
+  .sg .meta { color: var(--secondary-text-color); font-size: 0.8em; }
+  .sg .tag { font-size: 0.75em; padding: 1px 6px; border-radius: 6px; background: rgba(127,127,127,0.15);
+             color: var(--secondary-text-color); white-space: nowrap; }
+  .sg-info { padding: 10px 12px; color: var(--secondary-text-color); }
   .empty { text-align: center; padding: 24px; color: var(--secondary-text-color); }
   .err { color: var(--error-color, #db4437); }
   .header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px;
@@ -171,6 +189,19 @@ class PowerGuardBase extends HTMLElement {
     this._data = null;
     this._error = null;
     this._filter = "";
+    this._onlyDevices = true;
+    this._pickerOpen = false;
+    this._active = 0;
+    this.shadowRoot.addEventListener("keydown", (ev) => this._onKey(ev));
+    this.shadowRoot.addEventListener("focusin", (ev) => {
+      if (ev.target.id === "add-filter") { this._pickerOpen = true; this._renderSuggest(); }
+    });
+    this.shadowRoot.addEventListener("focusout", (ev) => {
+      if (ev.target.id === "add-filter") setTimeout(() => {
+        if (this.shadowRoot.activeElement && this.shadowRoot.activeElement.id === "add-filter") return;
+        this._pickerOpen = false; this._renderSuggest();
+      }, 200);
+    });
     this._busy = false;
     this._renderKey = "";
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
@@ -246,8 +277,7 @@ class PowerGuardBase extends HTMLElement {
     const action = btn.dataset.action;
     const entity_id = btn.dataset.entity;
     if (action === "add") {
-      const select = this.shadowRoot.querySelector("#add-select");
-      if (select && select.value) this._call("power_guard/add", { entity_id: select.value });
+      this._add(entity_id);
     } else if (action === "remove") {
       if (confirm(this._t("remove_confirm", { name: btn.dataset.name }))) {
         this._call("power_guard/remove", { entity_id });
@@ -268,6 +298,12 @@ class PowerGuardBase extends HTMLElement {
 
   _onChange(ev) {
     const el = ev.target;
+    if (el.id === "only-devices") {
+      this._onlyDevices = el.checked;
+      this._active = 0;
+      this._renderSuggest();
+      return;
+    }
     if (el.dataset.action === "guard") {
       this._call("power_guard/set_enabled", { enabled: el.checked });
     } else if (el.dataset.action === "switch-enabled") {
@@ -277,9 +313,26 @@ class PowerGuardBase extends HTMLElement {
 
   _onInput(ev) {
     if (ev.target.id === "add-filter") {
-      this._filter = ev.target.value.toLowerCase();
-      this._renderAddOptions();
+      this._filter = ev.target.value;
+      this._active = 0;
+      this._pickerOpen = true;
+      this._renderSuggest();
     }
+  }
+
+  _onKey(ev) {
+    if (ev.target.id !== "add-filter") return;
+    const items = this._matches().items;
+    if (ev.key === "ArrowDown") { this._active = Math.min(this._active + 1, items.length - 1); this._renderSuggest(); ev.preventDefault(); }
+    else if (ev.key === "ArrowUp") { this._active = Math.max(this._active - 1, 0); this._renderSuggest(); ev.preventDefault(); }
+    else if (ev.key === "Enter" && items[this._active]) { this._add(items[this._active].id); ev.preventDefault(); }
+    else if (ev.key === "Escape") { this._pickerOpen = false; this._renderSuggest(); }
+  }
+
+  async _add(entityId) {
+    if (!entityId) return;
+    this._refocus = true;
+    await this._call("power_guard/add", { entity_id: entityId });
   }
 
   // ------------------------------------------------------------ helpers
@@ -369,25 +422,63 @@ class PowerGuardBase extends HTMLElement {
 
   _candidates() {
     const guarded = new Set(this._data.switches.map((s) => s.entity_id));
+    const reg = this._hass.entities || {};
+    const devices = this._hass.devices || {};
+    const areas = this._hass.areas || {};
+    const DEVICE_PLATFORMS = ["mqtt", "zha", "zwave_js", "deconz", "tasmota", "shelly", "esphome", "tuya", "tplink"];
     return Object.values(this._hass.states)
       .filter((s) => s.entity_id.startsWith("switch.") && !guarded.has(s.entity_id))
       .filter((s) => !s.entity_id.startsWith("switch.power_guard"))
-      .map((s) => ({ id: s.entity_id, name: s.attributes.friendly_name || s.entity_id }))
+      .map((s) => {
+        const e = reg[s.entity_id] || {};
+        const dev = e.device_id ? devices[e.device_id] : undefined;
+        const areaId = e.area_id || (dev && dev.area_id);
+        return {
+          id: s.entity_id,
+          name: s.attributes.friendly_name || s.entity_id,
+          area: areaId && areas[areaId] ? areas[areaId].name : "",
+          platform: e.platform || "",
+          device: !e.entity_category && DEVICE_PLATFORMS.includes(e.platform || ""),
+          state: s.state,
+        };
+      })
+      .filter((c) => c.platform !== "power_guard")
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  _renderAddOptions() {
-    const select = this.shadowRoot.querySelector("#add-select");
-    if (!select || !this._data) return;
-    const current = select.value;
-    const f = this._filter;
-    const items = this._candidates().filter(
-      (c) => !f || c.name.toLowerCase().includes(f) || c.id.toLowerCase().includes(f)
-    );
-    select.innerHTML =
-      `<option value="">${pgEsc(this._t("choose"))}</option>` +
-      items.map((c) => `<option value="${pgEsc(c.id)}">${pgEsc(c.name)} (${pgEsc(c.id)})</option>`).join("");
-    if (items.some((c) => c.id === current)) select.value = current;
+  _matches() {
+    if (!this._data || !this._hass) return { items: [], total: 0 };
+    const words = this._filter.toLowerCase().split(/\s+/).filter(Boolean);
+    const all = this._candidates()
+      .filter((c) => !this._onlyDevices || c.device)
+      .filter((c) => {
+        const hay = `${c.name} ${c.id} ${c.area} ${c.platform}`.toLowerCase();
+        return words.every((w) => hay.includes(w));
+      });
+    return { items: all.slice(0, 40), total: all.length };
+  }
+
+  _renderSuggest() {
+    const box = this.shadowRoot.querySelector("#suggest");
+    if (!box) return;
+    if (!this._pickerOpen) { box.classList.remove("open"); return; }
+    const { items, total } = this._matches();
+    if (this._active >= items.length) this._active = Math.max(items.length - 1, 0);
+    let html = items
+      .map((c, i) => `<div class="sg ${i === this._active ? "active" : ""}" data-action="add" data-entity="${pgEsc(c.id)}">
+          <div class="grow"><div class="name">${pgEsc(c.name)}</div>
+            <div class="meta">${pgEsc(c.id)}${c.area ? " · " + pgEsc(c.area) : ""}</div></div>
+          ${c.platform ? `<span class="tag">${pgEsc(c.platform)}</span>` : ""}
+          ${this._stateBadge(c.id)}
+          <button class="primary" tabindex="-1">${this._t("add")}</button>
+        </div>`)
+      .join("");
+    if (!items.length) html = `<div class="sg-info">${this._t("no_match")}</div>`;
+    else if (total > items.length) html += `<div class="sg-info">${this._t("more", { n: total - items.length })}</div>`;
+    box.innerHTML = html;
+    box.classList.add("open");
+    const active = box.querySelector(".sg.active");
+    if (active) active.scrollIntoView({ block: "nearest" });
   }
 
   /** Re-render only when something visible changed (keeps focus in inputs). */
@@ -450,9 +541,11 @@ class PowerGuardPanel extends PowerGuardBase {
         </div>
         <div class="card">
           <div class="bar" style="margin-bottom:12px">
-            <input id="add-filter" type="search" placeholder="${this._t("search")}" value="${pgEsc(this._filter)}">
-            <select id="add-select" class="grow"></select>
-            <button class="primary" data-action="add" ${this._busy ? "disabled" : ""}>${this._t("add")}</button>
+            <div class="picker">
+              <input id="add-filter" type="search" autocomplete="off" placeholder="${pgEsc(this._t("search"))}" value="${pgEsc(this._filter)}">
+              <div id="suggest" class="suggest"></div>
+            </div>
+            <label class="toggle muted"><input id="only-devices" type="checkbox" ${this._onlyDevices ? "checked" : ""}>${this._t("only_devices")}</label>
           </div>
           ${this._error ? `<div class="err" style="margin-bottom:8px">${pgEsc(this._error)}</div>` : ""}
           ${this._table(false)}
@@ -472,7 +565,15 @@ class PowerGuardPanel extends PowerGuardBase {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
-    this._renderAddOptions();
+    if (this._refocus || this._pickerOpen) {
+      const input = this.shadowRoot.querySelector("#add-filter");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+      this._refocus = false;
+    }
+    this._renderSuggest();
   }
 }
 
