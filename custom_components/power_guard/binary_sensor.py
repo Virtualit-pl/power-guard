@@ -24,14 +24,18 @@ async def async_setup_entry(
 
 
 class ProblemBinarySensor(PowerGuardEntity, BinarySensorEntity):
-    """On while the switch is off/unavailable and not recovered."""
+    """On while any guarded switch has an unresolved problem."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     @property
     def is_on(self) -> bool:
-        return self.guard.problem
+        return bool(self.manager.problems)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"retrying": self.guard.retrying}
+        problems = self.manager.problems
+        return {
+            "switches": [g.entity_id for g in problems],
+            "names": [g.name for g in problems],
+        }

@@ -2,51 +2,51 @@
   "config": {
     "step": {
       "user": {
-        "title": "Guard a switch",
-        "description": "Power Guard watches the switch, turns it back on when it switches off by itself and sends notifications.",
+        "title": "Power Guard",
+        "description": "Power Guard keeps switches on: when a switch turns off by itself it is turned back on and you get a notification. You can add and remove switches later in the Power Guard panel in the sidebar.",
         "data": {
-          "switch_entity": "Switch",
+          "switches": "Switches to guard",
+          "notify_entities": "Notification targets (notify entities)",
+          "notify_services": "Legacy notify actions",
           "max_attempts": "Maximum turn-on attempts",
           "retry_delay": "First retry delay",
           "unavailable_timeout": "Report unavailable after",
-          "ignore_manual_off": "Ignore turning off from Home Assistant",
-          "notify_entities": "Notification targets (notify entities)",
-          "notify_services": "Legacy notify actions"
+          "ignore_manual_off": "Ignore turning off from Home Assistant"
         },
         "data_description": {
-          "switch_entity": "The switch (for example a Zigbee plug) to keep on.",
+          "switches": "You can also add them later in the Power Guard panel.",
+          "notify_entities": "For example the SMTP e-mail entity or your phone, if it is available as a notify entity.",
+          "notify_services": "For example notify.mobile_app_phone, for phones that have no notify entity.",
           "max_attempts": "0 = only notify, never turn the switch back on.",
           "retry_delay": "Waiting time before the first attempt. It doubles after every failed attempt.",
-          "unavailable_timeout": "How long the switch must stay unavailable before you get a notification.",
-          "ignore_manual_off": "When a user turns the switch off in Home Assistant, it stays off. A press of the button on the device itself cannot be told apart and is treated as an unexpected switch-off.",
-          "notify_entities": "For example the SMTP email entity or your phone, if it is available as a notify entity.",
-          "notify_services": "For example notify.mobile_app_phone, for phones that have no notify entity."
+          "unavailable_timeout": "How long a switch must stay unavailable before you get a notification.",
+          "ignore_manual_off": "A switch turned off on purpose from Home Assistant stays off. A press of the button on the device itself cannot be told apart and is treated as an unexpected switch-off."
         }
       }
     },
     "abort": {
-      "already_configured": "This switch is already guarded."
+      "single_instance_allowed": "Power Guard is already set up. Add switches in the Power Guard panel."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Power Guard options",
+        "title": "Power Guard",
         "data": {
+          "notify_entities": "Notification targets (notify entities)",
+          "notify_services": "Legacy notify actions",
           "max_attempts": "Maximum turn-on attempts",
           "retry_delay": "First retry delay",
           "unavailable_timeout": "Report unavailable after",
-          "ignore_manual_off": "Ignore turning off from Home Assistant",
-          "notify_entities": "Notification targets (notify entities)",
-          "notify_services": "Legacy notify actions"
+          "ignore_manual_off": "Ignore turning off from Home Assistant"
         },
         "data_description": {
+          "notify_entities": "For example the SMTP e-mail entity or your phone, if it is available as a notify entity.",
+          "notify_services": "For example notify.mobile_app_phone, for phones that have no notify entity.",
           "max_attempts": "0 = only notify, never turn the switch back on.",
           "retry_delay": "Waiting time before the first attempt. It doubles after every failed attempt.",
-          "unavailable_timeout": "How long the switch must stay unavailable before you get a notification.",
-          "ignore_manual_off": "When a user turns the switch off in Home Assistant, it stays off. A press of the button on the device itself cannot be told apart and is treated as an unexpected switch-off.",
-          "notify_entities": "For example the SMTP email entity or your phone, if it is available as a notify entity.",
-          "notify_services": "For example notify.mobile_app_phone, for phones that have no notify entity."
+          "unavailable_timeout": "How long a switch must stay unavailable before you get a notification.",
+          "ignore_manual_off": "A switch turned off on purpose from Home Assistant stays off. A press of the button on the device itself cannot be told apart and is treated as an unexpected switch-off."
         }
       }
     }
@@ -57,27 +57,9 @@
         "name": "Problem"
       }
     },
-    "button": {
-      "reset": {
-        "name": "Reset statistics"
-      }
-    },
     "sensor": {
       "incidents": {
         "name": "Incidents"
-      },
-      "last_event": {
-        "name": "Last event",
-        "state": {
-          "restored": "Turned back on",
-          "failed": "Turn-on failed",
-          "off_no_retry": "Switched off",
-          "unavailable": "Unavailable",
-          "back_online": "Back online"
-        }
-      },
-      "last_event_time": {
-        "name": "Last event time"
       }
     },
     "switch": {

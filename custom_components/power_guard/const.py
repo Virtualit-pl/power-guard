@@ -5,11 +5,12 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "power_guard"
+VERSION: Final = "0.3.0"
 
-# Config entry data (set once, cannot be changed in options)
-CONF_SWITCH_ENTITY: Final = "switch_entity"
+# Config entry data: switches chosen in the setup dialog (imported once)
+CONF_SWITCHES: Final = "switches"
 
-# Options (changeable later via "Configure")
+# Options (shared by all guarded switches)
 CONF_MAX_ATTEMPTS: Final = "max_attempts"
 CONF_RETRY_DELAY: Final = "retry_delay"
 CONF_UNAVAILABLE_TIMEOUT: Final = "unavailable_timeout"
@@ -28,6 +29,8 @@ EXCLUDED_NOTIFY_SERVICES: Final = frozenset(
 )
 
 STORAGE_VERSION: Final = 1
+STORAGE_KEY: Final = f"{DOMAIN}.data"
+SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
 
 # How long after a turn_off/toggle call an "off" state counts as intentional
 INTENTIONAL_OFF_WINDOW: Final = 15  # seconds
@@ -35,16 +38,14 @@ INTENTIONAL_OFF_WINDOW: Final = 15  # seconds
 CONFIRM_TIMEOUT: Final = 15  # seconds
 MAX_RETRY_DELAY: Final = 3600  # seconds
 
-# Event kinds (also the options of the "last event" enum sensor)
+# Event kinds
 EVENT_RESTORED: Final = "restored"
 EVENT_FAILED: Final = "failed"
 EVENT_OFF_NO_RETRY: Final = "off_no_retry"
 EVENT_UNAVAILABLE: Final = "unavailable"
 EVENT_BACK_ONLINE: Final = "back_online"
-EVENT_KINDS: Final = [
-    EVENT_RESTORED,
-    EVENT_FAILED,
-    EVENT_OFF_NO_RETRY,
-    EVENT_UNAVAILABLE,
-    EVENT_BACK_ONLINE,
-]
+
+# Frontend
+PANEL_URL_PATH: Final = "power-guard"
+STATIC_URL: Final = "/power_guard_static"
+FRONTEND_FILE: Final = "power-guard.js"

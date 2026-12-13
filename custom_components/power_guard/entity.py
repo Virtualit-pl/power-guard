@@ -6,31 +6,31 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN
-from .guard import PowerGuard
+from .const import DOMAIN, SIGNAL_UPDATE, VERSION
+from .manager import PowerGuardManager
 
 
 class PowerGuardEntity(Entity):
-    """Entity backed by a PowerGuard instance."""
+    """Entity backed by the manager."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, guard: PowerGuard, key: str) -> None:
-        self.guard = guard
+    def __init__(self, manager: PowerGuardManager, key: str) -> None:
+        self.manager = manager
         self._attr_translation_key = key
-        self._attr_unique_id = f"{guard.entry.entry_id}_{key}"
+        self._attr_unique_id = f"{manager.entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, guard.entry.entry_id)},
-            name=f"Power Guard {guard.entry.title}",
+            identifiers={(DOMAIN, manager.entry.entry_id)},
+            name="Power Guard",
             manufacturer="VirtualIT",
             model="Power Guard",
+            sw_version=VERSION,
             entry_type=DeviceEntryType.SERVICE,
+            configuration_url="homeassistant://power-guard",
         )
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
-            async_dispatcher_connect(
-                self.hass, self.guard.signal, self.async_write_ha_state
-            )
+            async_dispatcher_connect(self.hass, SIGNAL_UPDATE, self.async_write_ha_state)
         )

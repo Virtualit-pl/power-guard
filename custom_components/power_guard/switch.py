@@ -1,4 +1,4 @@
-"""Guard on/off switch for Power Guard (maintenance mode)."""
+"""Global guard on/off switch (maintenance mode)."""
 
 from __future__ import annotations
 
@@ -22,16 +22,16 @@ async def async_setup_entry(
 
 
 class GuardSwitch(PowerGuardEntity, SwitchEntity):
-    """Turn the guard off to stop it reacting (e.g. during maintenance)."""
+    """Turn the whole guard off, e.g. during maintenance."""
 
     _attr_entity_category = EntityCategory.CONFIG
 
     @property
     def is_on(self) -> bool:
-        return self.guard.enabled
+        return self.manager.enabled
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        self.guard.async_set_enabled(True)
+        self.manager.async_set_enabled(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        self.guard.async_set_enabled(False)
+        self.manager.async_set_enabled(False)

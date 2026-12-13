@@ -5,20 +5,9 @@
         "default": "mdi:power-plug-off"
       }
     },
-    "button": {
-      "reset": {
-        "default": "mdi:restore"
-      }
-    },
     "sensor": {
       "incidents": {
         "default": "mdi:counter"
-      },
-      "last_event": {
-        "default": "mdi:history"
-      },
-      "last_event_time": {
-        "default": "mdi:clock-outline"
       }
     },
     "switch": {

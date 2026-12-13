@@ -97,6 +97,8 @@ class Env:
         )
 
     def state(self, key: str) -> str:
+        if key == "sensor:last_event":
+            return self.entry.runtime_data.guards[SWITCH].last_event or "unknown"
         return self.hass.states.get(self.entity(key)).state
 
 
@@ -117,10 +119,10 @@ async def _setup(hass: HomeAssistant, **options: Any) -> Env:
     env = Env(hass, await _fake_switch(hass))
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="Plug 1",
-        data={"switch_entity": SWITCH},
+        title="Power Guard",
+        version=2,
+        data={"switches": [SWITCH]},
         options={**OPTIONS, **options},
-        unique_id=SWITCH,
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -139,7 +141,6 @@ async def test_entities_created(hass: HomeAssistant) -> None:
     assert env.state("binary_sensor:problem") == "off"
     assert env.state("switch:guard") == "on"
     assert env.state("sensor:last_event") == "unknown"
-    assert env.entity("button:reset") is not None
 
 
 async def test_unexpected_off_is_restored(hass: HomeAssistant) -> None:
@@ -265,10 +266,10 @@ async def test_off_at_startup_is_ignored(hass: HomeAssistant) -> None:
     env = Env(hass, await _fake_switch(hass, is_on=None))
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="Plug 1",
-        data={"switch_entity": SWITCH},
+        title="Power Guard",
+        version=2,
+        data={"switches": [SWITCH]},
         options=OPTIONS,
-        unique_id=SWITCH,
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -307,9 +308,7 @@ async def test_reset_and_persistence(hass: HomeAssistant) -> None:
     assert env.state("sensor:incidents") == "1"
     assert env.state("sensor:last_event") == "restored"
 
-    await hass.services.async_call(
-        "button", "press", {"entity_id": env.entity("button:reset")}, blocking=True
-    )
+    env.entry.runtime_data.async_reset()
     await _settle(hass)
     assert env.state("sensor:incidents") == "0"
     assert env.state("sensor:last_event") == "unknown"

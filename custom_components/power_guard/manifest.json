@@ -8,11 +8,17 @@
     "@Virtualit-pl"
   ],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/Virtualit-pl/power-guard",
-  "integration_type": "helper",
+  "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Virtualit-pl/power-guard/issues",
   "requirements": [],
-  "version": "0.2.1"
+  "single_config_entry": true,
+  "version": "0.3.0"
 }

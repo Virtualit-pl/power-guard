@@ -2,51 +2,51 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pilnuj przełącznika",
-        "description": "Power Guard obserwuje przełącznik, włącza go ponownie, gdy sam się wyłączy, i wysyła powiadomienia.",
+        "title": "Power Guard",
+        "description": "Power Guard pilnuje, żeby przełączniki były włączone: gdy któryś sam się wyłączy, zostaje włączony ponownie, a Ty dostajesz powiadomienie. Gniazdka możesz potem dodawać i usuwać w panelu Power Guard w menu bocznym.",
         "data": {
-          "switch_entity": "Przełącznik",
+          "switches": "Pilnowane przełączniki",
+          "notify_entities": "Cele powiadomień (encje notify)",
+          "notify_services": "Starsze akcje powiadomień",
           "max_attempts": "Maksymalna liczba prób włączenia",
           "retry_delay": "Opóźnienie pierwszej próby",
           "unavailable_timeout": "Zgłoś niedostępność po",
-          "ignore_manual_off": "Ignoruj wyłączenie z Home Assistanta",
-          "notify_entities": "Cele powiadomień (encje notify)",
-          "notify_services": "Starsze akcje powiadomień"
+          "ignore_manual_off": "Ignoruj wyłączenie z Home Assistanta"
         },
         "data_description": {
-          "switch_entity": "Przełącznik (np. gniazdko Zigbee), który ma być stale włączony.",
+          "switches": "Możesz je też dodać później w panelu Power Guard.",
+          "notify_entities": "Np. encja e-mail SMTP albo telefon, jeśli jest dostępny jako encja notify.",
+          "notify_services": "Np. notify.mobile_app_telefon, dla telefonów bez encji notify.",
           "max_attempts": "0 = tylko powiadamiaj, nie włączaj ponownie.",
           "retry_delay": "Czas oczekiwania przed pierwszą próbą. Po każdej nieudanej próbie się podwaja.",
           "unavailable_timeout": "Jak długo przełącznik musi być niedostępny, zanim dostaniesz powiadomienie.",
-          "ignore_manual_off": "Gdy użytkownik wyłączy przełącznik w Home Assistancie, zostaje wyłączony. Naciśnięcia przycisku na samym urządzeniu nie da się odróżnić, więc liczy się jako samoczynne wyłączenie.",
-          "notify_entities": "Np. encja e-mail SMTP albo telefon, jeśli jest dostępny jako encja notify.",
-          "notify_services": "Np. notify.mobile_app_telefon, dla telefonów bez encji notify."
+          "ignore_manual_off": "Przełącznik celowo wyłączony z Home Assistanta zostaje wyłączony. Naciśnięcia przycisku na samym urządzeniu nie da się odróżnić, więc liczy się jako samoczynne wyłączenie."
         }
       }
     },
     "abort": {
-      "already_configured": "Ten przełącznik jest już pilnowany."
+      "single_instance_allowed": "Power Guard jest już skonfigurowany. Gniazdka dodasz w panelu Power Guard."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Ustawienia Power Guard",
+        "title": "Power Guard",
         "data": {
+          "notify_entities": "Cele powiadomień (encje notify)",
+          "notify_services": "Starsze akcje powiadomień",
           "max_attempts": "Maksymalna liczba prób włączenia",
           "retry_delay": "Opóźnienie pierwszej próby",
           "unavailable_timeout": "Zgłoś niedostępność po",
-          "ignore_manual_off": "Ignoruj wyłączenie z Home Assistanta",
-          "notify_entities": "Cele powiadomień (encje notify)",
-          "notify_services": "Starsze akcje powiadomień"
+          "ignore_manual_off": "Ignoruj wyłączenie z Home Assistanta"
         },
         "data_description": {
+          "notify_entities": "Np. encja e-mail SMTP albo telefon, jeśli jest dostępny jako encja notify.",
+          "notify_services": "Np. notify.mobile_app_telefon, dla telefonów bez encji notify.",
           "max_attempts": "0 = tylko powiadamiaj, nie włączaj ponownie.",
           "retry_delay": "Czas oczekiwania przed pierwszą próbą. Po każdej nieudanej próbie się podwaja.",
           "unavailable_timeout": "Jak długo przełącznik musi być niedostępny, zanim dostaniesz powiadomienie.",
-          "ignore_manual_off": "Gdy użytkownik wyłączy przełącznik w Home Assistancie, zostaje wyłączony. Naciśnięcia przycisku na samym urządzeniu nie da się odróżnić, więc liczy się jako samoczynne wyłączenie.",
-          "notify_entities": "Np. encja e-mail SMTP albo telefon, jeśli jest dostępny jako encja notify.",
-          "notify_services": "Np. notify.mobile_app_telefon, dla telefonów bez encji notify."
+          "ignore_manual_off": "Przełącznik celowo wyłączony z Home Assistanta zostaje wyłączony. Naciśnięcia przycisku na samym urządzeniu nie da się odróżnić, więc liczy się jako samoczynne wyłączenie."
         }
       }
     }
@@ -57,27 +57,9 @@
         "name": "Problem"
       }
     },
-    "button": {
-      "reset": {
-        "name": "Resetuj statystyki"
-      }
-    },
     "sensor": {
       "incidents": {
         "name": "Incydenty"
-      },
-      "last_event": {
-        "name": "Ostatnie zdarzenie",
-        "state": {
-          "restored": "Włączone ponownie",
-          "failed": "Nie udało się włączyć",
-          "off_no_retry": "Wyłączone",
-          "unavailable": "Niedostępne",
-          "back_online": "Znów dostępne"
-        }
-      },
-      "last_event_time": {
-        "name": "Czas ostatniego zdarzenia"
       }
     },
     "switch": {
