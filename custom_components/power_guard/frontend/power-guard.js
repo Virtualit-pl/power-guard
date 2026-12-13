@@ -1,6 +1,6 @@
 /* Power Guard – sidebar panel and Lovelace card (no build step, no dependencies). */
 
-const PG_VERSION = "0.3.0";
+const PG_VERSION = "0.3.1";
 
 const PG_TEXT = {
   en: {

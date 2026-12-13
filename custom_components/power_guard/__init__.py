@@ -10,10 +10,12 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 
 from . import websocket
 from .const import (
+    CONF_SWITCHES,
     DOMAIN,
     FRONTEND_FILE,
     PANEL_URL_PATH,
@@ -90,14 +92,44 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Entries from 0.1/0.2 (one entry per switch) cannot be converted."""
-    if entry.version == 1:
-        _LOGGER.error(
-            "Power Guard 0.3 uses one entry for all switches. Remove the old "
-            "Power Guard entry '%s' and add the integration again",
-            entry.title,
-        )
+    """Merge 0.1/0.2 entries (one per switch) into a single 0.3 entry.
+
+    The first old entry becomes the new entry and takes over the switches of
+    all other old entries; the other old entries are removed.
+    """
+    if entry.version != 1:
+        return True
+
+    old_entries = sorted(
+        (e for e in hass.config_entries.async_entries(DOMAIN) if e.version == 1),
+        key=lambda e: e.entry_id,
+    )
+    if entry.entry_id != old_entries[0].entry_id:
+        # Will be removed by the migration of the first old entry
         return False
+
+    switches = [
+        e.data["switch_entity"] for e in old_entries if e.data.get("switch_entity")
+    ]
+    options = {k: v for k, v in entry.options.items()}
+    ent_reg = er.async_get(hass)
+    for registry_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+        if not registry_entry.unique_id.endswith(("_problem", "_incidents", "_guard")):
+            ent_reg.async_remove(registry_entry.entity_id)
+    await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
+
+    hass.config_entries.async_update_entry(
+        entry,
+        title="Power Guard",
+        unique_id=None,
+        data={CONF_SWITCHES: switches},
+        options=options,
+        version=2,
+    )
+    for other in old_entries[1:]:
+        hass.async_create_task(hass.config_entries.async_remove(other.entry_id))
+        await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{other.entry_id}").async_remove()
+    _LOGGER.info("Migrated %s old Power Guard entries: %s", len(old_entries), switches)
     return True
 
 

@@ -6,6 +6,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.power_guard.const import DOMAIN
@@ -125,10 +126,32 @@ async def test_unload_removes_panel(hass: HomeAssistant) -> None:
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
-async def test_old_entry_fails_migration(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, title="Plug 1", version=1, data={"switch_entity": SWITCH}, options=OPTIONS
+async def test_old_entries_are_migrated(hass: HomeAssistant) -> None:
+    """0.2 entries (one per switch) are merged into one 0.3 entry."""
+    await _fake_switch(hass)
+    hass.states.async_set("switch.other", "on", {"friendly_name": "Other"})
+    first = MockConfigEntry(
+        domain=DOMAIN, title="Plug 1", version=1, entry_id="aaa",
+        data={"switch_entity": SWITCH}, options=OPTIONS, unique_id=SWITCH,
     )
-    entry.add_to_hass(hass)
-    assert not await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.state is ConfigEntryState.MIGRATION_ERROR
+    second = MockConfigEntry(
+        domain=DOMAIN, title="Other", version=1, entry_id="bbb",
+        data={"switch_entity": "switch.other"}, options=OPTIONS, unique_id="switch.other",
+    )
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    ent_reg = er.async_get(hass)
+    ent_reg.async_get_or_create("sensor", DOMAIN, "aaa_last_event", config_entry=first)
+    ent_reg.async_get_or_create("binary_sensor", DOMAIN, "aaa_problem", config_entry=first)
+
+    assert await hass.config_entries.async_setup(first.entry_id)
+    await hass.async_block_till_done()
+
+    entries = hass.config_entries.async_entries(DOMAIN)
+    assert [e.entry_id for e in entries] == ["aaa"]
+    assert first.version == 2
+    assert first.state is ConfigEntryState.LOADED
+    assert first.title == "Power Guard"
+    assert set(first.runtime_data.guards) == {SWITCH, "switch.other"}
+    assert ent_reg.async_get_entity_id("sensor", DOMAIN, "aaa_last_event") is None
+    assert ent_reg.async_get_entity_id("binary_sensor", DOMAIN, "aaa_problem") is not None

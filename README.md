@@ -67,7 +67,7 @@ Copy `custom_components/power_guard` to `/config/custom_components/power_guard` 
 
 ### Upgrading from 0.1 / 0.2
 
-Version 0.3 uses a single entry for all switches. Remove the old Power Guard entries (one per switch) and add the integration again.
+Nothing to do: after updating and restarting Home Assistant, the old entries (one per switch, shown under Helpers) are merged automatically into one Power Guard entry, and all their switches appear in the panel. The old per-switch entities are removed; statistics start from zero.
 
 ## Options
 
